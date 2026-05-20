@@ -1,90 +1,148 @@
 # Weather Forecasting API
 
-Bienvenue dans WeatherApi, un projet ASP.NET Core 8 permettant d'interagir avec une API météo tierce.
+A backend REST API that provides weather forecasts and location search capabilities. Built with ASP.NET Core 8, it acts as a proxy to a third-party weather data provider, giving your frontend applications a clean, consistent interface for weather data.
 
-## Configuration (sans Docker)
+## What It Does
 
-1. Cloner et variables d'environnement
+This API serves two main purposes:
 
-    ```plaintext
-    git clone https://github.com/Macktireh/DotnetWeatherApi.git
-    ```
-    
-    ```plaintext
-    cd DotnetWeatherApi
-    ```
+1. **Location Search** — Users type a city or place name, and the API returns matching locations with coordinates, region, and country info. This powers autocomplete/search-as-you-type experiences in a frontend.
 
-    Copiez le fichier `.env.example` en tant que `.env` et renseignez les valeurs appropriées pour les clés API météo.
+2. **Weather Forecast** — Given a location, the API returns a detailed weather forecast including:
+   - **Current conditions**: temperature, wind speed/direction, humidity, UV index, visibility, cloud cover, "feels like" temperature, and a human-readable condition description with icon.
+   - **Multi-day forecast** (up to 3 days by default): daily highs/lows, chance of rain or snow, total precipitation, and average humidity.
+   - **Hourly breakdown**: hour-by-hour temperature, wind, precipitation probability, and conditions for each forecast day.
+   - **Astronomy data**: sunrise, sunset, moonrise, moonset, and moon phase for each day.
 
-    ```plaintext
-    WEATHER_API_URL=
-    WEATHER_API_KEY=
-    ```
+## Key Features
 
-2. Assurez-vous que les variables d'environnement `WEATHER_API_URL` et `WEATHER_API_KEY` sont définies.
+- **Multi-language support** — Responses can be returned in different languages by passing a `lang` parameter (defaults to English).
+- **Configurable forecast range** — Request 1 to 3 days of forecast data.
+- **Metric and imperial units** — Response includes both Celsius/Fahrenheit, km/h and mph, mm and inches, so the frontend can display whichever the user prefers.
+- **Swagger/OpenAPI documentation** — Interactive API docs available at `/swagger` for easy exploration and testing.
+- **Docker-ready** — Ships with Dockerfile and docker-compose for one-command deployment.
+- **Dev Container support** — Includes a `.devcontainer` configuration for instant development environments in VS Code or GitHub Codespaces.
 
-### sans Docker
+## API Endpoints
 
-3. Installez les dépendances nécessaires avec la commande :
+### Search Locations
 
-    ```bash
-    dotnet restore
-    ```
+```
+GET /api/search?q={query}&lang={language}
+```
 
-4. Lancez l'application avec la commande :
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `q` | Yes | Search query (city name, zip code, coordinates, etc.) |
+| `lang` | No | Response language (default: `en`) |
 
-    ```bash
-    dotnet run
-    ```
+**Returns:** A list of matching locations, each with an ID, name, region, country, latitude, longitude, and URL slug.
 
-### avec Docker
+**Example:** `GET /api/search?q=Paris`
 
-5. Construisez et lancez l'application avec Docker en utilisant la commande :
+---
 
-    docker compose
+### Weather Forecast
 
-    ```bash
-    docker-compose up --build
-    ```
+```
+GET /api/forecast?q={query}&days={days}&lang={language}
+```
 
-    docker only
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `q` | Yes | Location query (city name, zip code, coordinates, etc.) |
+| `days` | No | Number of forecast days, 1–3 (default: `3`) |
+| `lang` | No | Response language (default: `en`) |
 
-    ```bash
-    docker run --name weatherapi -p 8080:8080 -p 8081:8081 -e WEATHER_API_URL=YOUR_WEATHER_API_URL -e WEATHER_API_KEY=YOUR_WEATHER_API_KEY macktireh/weatherapi:1.0 
-    ```
+**Returns:** Current weather conditions, daily forecasts with hourly breakdowns, and astronomy data for the requested location.
 
-    ou
+**Example:** `GET /api/forecast?q=London&days=2`
 
-    ```bash
-    docker run --name weatherapi -p 8080:8080 -p 8081:8081 --env-file .env macktireh/weatherapi:1.0 
-    ```
+## Getting Started
 
-6. Accédez à Swagger pour explorer les endpoints de l'API :
+### Prerequisites
 
-    [http://localhost:8080/swagger](http://localhost:8080/swagger)
+- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0)
+- A free API key from [WeatherAPI.com](https://www.weatherapi.com/) (or compatible provider)
 
+### 1. Clone the repository
 
-## Endpoints
+```bash
+git clone https://github.com/Macktireh/DotnetWeatherApi.git
+cd DotnetWeatherApi
+```
 
-### Recherche de lieux
+### 2. Configure environment variables
 
-Endpoint : `/api/search`
+Copy the example file and fill in your credentials:
 
-- **Méthode** : GET
-- **Paramètres** :
-  - `q` (obligatoire) : La requête de recherche.
-  - `lang` (facultatif) : La langue de la réponse (par défaut, "en").
-- **Exemple** : [http://localhost:5000/api/search?q=Paris](http://localhost:5000/api/search?q=Paris)
+```bash
+cp .env.example .env
+```
 
-### Prévisions météo
+Edit `.env` with your values:
 
-Endpoint : `/api/forecast`
+```
+WEATHER_API_URL=https://api.weatherapi.com/v1
+WEATHER_API_KEY=your_api_key_here
+```
 
-- **Méthode** : GET
-- **Paramètres** :
-  - `q` (obligatoire) : La requête de recherche.
-  - `days` (facultatif) : Le nombre de jours de prévisions (par défaut, 3).
-  - `lang` (facultatif) : La langue de la réponse (par défaut, "en").
-- **Exemple** : [http://localhost:5000/api/forecast?q=Paris](http://localhost:5000/api/forecast?q=Paris)
+### 3. Run the application
 
+#### Option A: Without Docker
 
+```bash
+dotnet restore
+dotnet run --project WeatherApi
+```
+
+The API will be available at `http://localhost:5000`.
+
+#### Option B: With Docker Compose
+
+```bash
+docker-compose up --build
+```
+
+The API will be available at `http://localhost:8080`.
+
+#### Option C: Docker only
+
+```bash
+docker run --name weatherapi -p 8080:8080 -p 8081:8081 --env-file .env macktireh/weatherapi:1.0
+```
+
+### 4. Explore the API
+
+Open the Swagger UI to browse and test endpoints interactively:
+
+- Local: [http://localhost:5000/swagger](http://localhost:5000/swagger)
+- Docker: [http://localhost:8080/swagger](http://localhost:8080/swagger)
+
+## Tech Stack
+
+- **Runtime:** .NET 8 / ASP.NET Core
+- **API style:** RESTful with JSON responses
+- **Documentation:** Swagger / OpenAPI
+- **Containerization:** Docker + Docker Compose
+- **External data source:** WeatherAPI.com (configurable)
+
+## Project Structure
+
+```
+DotnetWeatherApi/
+├── WeatherApi/
+│   ├── Controllers/       # API endpoint definitions
+│   ├── Models/            # Data models (Weather, SearchLocation)
+│   ├── Services/          # Business logic and external API calls
+│   ├── Program.cs         # Application entry point and configuration
+│   └── WeatherApi.csproj  # Project file
+├── .devcontainer/         # Dev container configuration
+├── docker-compose.yml     # Docker Compose setup
+├── Dockerfile             # Container build instructions
+└── .env.example           # Environment variable template
+```
+
+## License
+
+See [LICENSE](LICENSE) for details.
