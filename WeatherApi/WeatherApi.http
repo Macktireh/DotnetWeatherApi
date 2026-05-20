@@ -4,3 +4,86 @@ GET {{WeatherApi_HostAddress}}/weatherforecast/
 Accept: application/json
 
 ###
+
+# === Weather Alerts ===
+
+# Fetch alerts for a location
+GET {{WeatherApi_HostAddress}}/api/alerts?q=London
+Accept: application/json
+
+###
+
+# Get a specific alert by ID (deep link target)
+GET {{WeatherApi_HostAddress}}/api/alerts/abc123
+Accept: application/json
+
+###
+
+# Get all active alerts
+GET {{WeatherApi_HostAddress}}/api/alerts/active
+Accept: application/json
+
+###
+
+# === Device Registration ===
+
+# Register a device for push notifications
+POST {{WeatherApi_HostAddress}}/api/devices/register
+Content-Type: application/json
+
+{
+  "deviceId": "device-001",
+  "deviceToken": "fcm-token-abc123",
+  "userId": "user-42",
+  "platform": "android"
+}
+
+###
+
+# Update alert preferences (opt-in with locations)
+PUT {{WeatherApi_HostAddress}}/api/devices/device-001/preferences
+Content-Type: application/json
+
+{
+  "alertsEnabled": true,
+  "notificationPermissionGranted": true,
+  "minimumSeverity": "Moderate",
+  "locations": [
+    { "name": "London", "lat": 51.5074, "lon": -0.1278 },
+    { "name": "Manchester", "lat": 53.4808, "lon": -2.2426 }
+  ],
+  "radiusKm": 50.0
+}
+
+###
+
+# Get alert preferences for a device
+GET {{WeatherApi_HostAddress}}/api/devices/device-001/preferences
+Accept: application/json
+
+###
+
+# Get notification history for a device
+GET {{WeatherApi_HostAddress}}/api/devices/device-001/notifications
+Accept: application/json
+
+###
+
+# Unregister a device
+DELETE {{WeatherApi_HostAddress}}/api/devices/device-001
+
+###
+
+# Opt-out (disable alerts)
+PUT {{WeatherApi_HostAddress}}/api/devices/device-001/preferences
+Content-Type: application/json
+
+{
+  "alertsEnabled": false,
+  "notificationPermissionGranted": true,
+  "minimumSeverity": "Moderate",
+  "locations": [],
+  "radiusKm": 50.0
+}
+
+###
